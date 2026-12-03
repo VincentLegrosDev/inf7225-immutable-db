@@ -1,0 +1,1 @@
+["^ ","~$seed-assets",["^ ","~:row",1,"~:col",40,"~:fixed-arities",["~#set",[1]],"~:name","^0","~:ns","~$portfolio-datomic.seeds.portfolios","~:top-ns","^7","~:arities",["^ ","~i1",["^ ","~:ret","~:vector","~:arglist-str","[conn]"]],"~:type","~:fn"],"~:filename","/Users/vincentlegros/Documents/code/portfolio-datomic/src/portfolio_datomic/seeds/portfolios.clj"]
