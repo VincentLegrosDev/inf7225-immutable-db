@@ -7,7 +7,6 @@
   (:import [java.time Instant LocalDate ZoneOffset]
            [java.util Date]))
 
-
 (defn validate-transaction [action quantity price symbol portfolio-id conn]
   (when-not (#{:buy :sell} action)
     (throw (ex-info "Invalid transaction action"
@@ -32,17 +31,7 @@
                       {:symbol symbol
                        :quantity quantity
                        :available (trxQueries/find-position-quantity conn portfolio-id asset-id)})))
-  (println "kaiss")
     asset-id))
-
-(defn create-date [executed-at]
-  (cond
-    (instance? Date executed-at) executed-at
-    (instance? Instant executed-at) (Date/from executed-at)
-    (nil? executed-at) (Date/from (Instant/now))
-    :else
-    (throw (ex-info "executed-at must be a Date or Instant"
-                    {:executed-at executed-at}))))
 
 (defn convert-to-bigdecimal [number]
   (if (instance? java.math.BigDecimal number)
@@ -76,8 +65,6 @@
 (defn trade-asset! [conn email portfolio-name quantity symbole action]
   (let [portfolio-id (portfolioQueries/find-portfolio-id conn email portfolio-name)
         price (assetsQueries/find-price conn symbole)]
-    
-    (println (str "portfolio-id " portfolio-id " price " price )) 
     (create-transaction!
      conn 
      {

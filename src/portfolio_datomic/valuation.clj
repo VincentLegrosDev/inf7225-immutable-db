@@ -52,7 +52,6 @@
      :total-cost total-cost
      :total-unrealized-gain (- total-market-value total-cost)}))
 
-
 ;Pour une comptabilité exacte (coût moyen mobile / FIFO) : Votre fichier valuation.clj actuel (requête Datalog pour lire les faits + reduce-transactions en Clojure) est la seule vraie façon de faire en Datomic — c'est d'ailleurs pour cette raison que Datomic est conçu pour tourner directement dans le processus Clojure
 (defn valuation
   [conn portfolio-id]

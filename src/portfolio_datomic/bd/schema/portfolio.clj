@@ -1,4 +1,4 @@
-(ns portfolio-datomic.bd.schema
+(ns portfolio-datomic.bd.schema.portfolio
   (:require [datomic.api :as d]
             [portfolio-datomic.bd.validation :as validation])) 
 
@@ -19,8 +19,7 @@
    
    {:db/ident :user/email
     :db/valueType :db.type/string
-    :db/cardinality :db.cardinality/one
-    :db/unique :db.unique/identity}
+    :db/cardinality :db.cardinality/one}
   ])
 
 (def portfolio-schema
@@ -61,7 +60,8 @@
    {:db/ident :transaction/quantity
     :db/valueType :db.type/bigdec
     :db/cardinality :db.cardinality/one
-    :db.attr/preds 'portfolio-datomic.bd.validationp/ositive-quantity?}
+    :db.attr/preds 'portfolio-datomic.bd.validation/positive-quantity? 
+    :db/doc "Quantité acheté ou vendu d'une symbole lors d'une transaction"}
 
    {:db/ident :transaction/price
     :db/valueType :db.type/bigdec

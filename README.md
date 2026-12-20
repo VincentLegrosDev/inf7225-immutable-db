@@ -1,44 +1,132 @@
 # portfolio-datomic
 
-FIXME: description
+Projet d'exploration de [Datomic](https://www.datomic.com/) : gestion de portefeuilles d'investissement (utilisateurs, portefeuilles, actifs, transactions) avec évaluation à partir de prix de marché.
 
-## Installation
+## Fonctionnalités
 
-Download from https://example.com/FIXME.
+- Schéma Datomic pour les **utilisateurs**, **portefeuilles**, **actifs** et **transactions**.
+- **Données initiales** (seed) : actifs, portefeuilles et un achat de départ.
+- **Collecte de prix** de marché via une API externe (À ADAPTER : Alpha Vantage).
+- **Valorisation** des portefeuilles à partir des transactions et des prix.
+- Requêtes organisées par entité (utilisateurs, portefeuilles, actifs, transactions).
+- Exploitation du temps de Datomic (historique, `as-of`) (À ADAPTER : retire si non utilisé).
 
-## Usage
+## Prérequis
 
-FIXME: explanation
+- Java 11 ou plus (À ADAPTER)
+- [Leiningen](https://leiningen.org/)
+- Datomic Pro (API Peer, `com.datomic/peer 1.0.7705`) installé localement
+- Accès au dépôt Maven de Datomic configuré dans `~/.m2/settings.xml`
+- Une clé d'API pour la source de prix (À ADAPTER)
 
-    $ java -jar portfolio-datomic-0.1.0-standalone.jar [args]
+## Installation et démarrage
 
-## Options
+```bash
+git clone https://github.com/TON-UTILISATEUR/portfolio-datomic.git
+cd portfolio-datomic
+```
 
-FIXME: listing of options this app accepts.
+### 1. Démarrer le transacteur
 
-## Examples
+```bash
+./scripts/start-transactor.sh
+```
 
-...
+Le script lance le transacteur Datomic. Vérifie le chemin de ton installation Datomic à l'intérieur (À ADAPTER).
 
-### Bugs
+### 2. Configurer la clé d'API
 
-...
+```bash
+export ALPHAVANTAGE_API_KEY=ta_cle   # À ADAPTER : nom de la variable utilisée dans le code
+```
 
-### Any Other Sections
-### That You Think
-### Might be Useful
+Ne jamais versionner cette clé.
 
-## License
+### 3. Lancer le projet
 
-Copyright © 2026 FIXME
+```bash
+lein repl
+```
 
-This program and the accompanying materials are made available under the
-terms of the Eclipse Public License 2.0 which is available at
-https://www.eclipse.org/legal/epl-2.0.
+```clojure
+;; À ADAPTER : remplace par tes vraies fonctions
+(require '[portfolio-datomic.bd.schema :as schema]
+         '[portfolio-datomic.bd.seed.seed :as seed])
 
-This Source Code may also be made available under the following Secondary
-Licenses when the conditions for such availability set forth in the Eclipse
-Public License, v. 2.0 are satisfied: GNU General Public License as published by
-the Free Software Foundation, either version 2 of the License, or (at your
-option) any later version, with the GNU Classpath Exception which is available
-at https://www.gnu.org/software/classpath/license.html.
+(schema/installer! conn)   ; crée le schéma
+(seed/charger! conn)       ; charge les données initiales
+```
+
+Ou en ligne de commande :
+
+```bash
+lein run
+```
+
+### 4. Tests
+
+```bash
+lein test
+```
+
+## Structure du projet
+
+```
+portfolio-datomic/
+├── project.clj
+├── scripts/
+│   └── start-transactor.sh        # Démarre le transacteur Datomic
+├── src/portfolio_datomic/
+│   ├── core.clj                   # Point d'entrée
+│   ├── bd/
+│   │   ├── schema.clj             # Schéma Datomic
+│   │   ├── validation.clj         # Validation des données
+│   │   └── seed/                  # Données initiales
+│   │       ├── assets.clj
+│   │       ├── portfolios.clj
+│   │       ├── purchase_2026_10_13.clj
+│   │       └── seed.clj
+│   ├── queries.clj                # Requêtes (interface commune)
+│   ├── queries/                   # Requêtes par entité
+│   │   ├── users.clj
+│   │   ├── portfolios.clj
+│   │   ├── assets.clj
+│   │   ├── asset_transactions.clj
+│   │   └── system_transaction.clj
+│   ├── market_data.clj            # Accès aux données de marché
+│   ├── market_data_collector.clj  # Collecte des prix
+│   ├── prices.clj                 # Gestion des prix
+│   ├── trading.clj                # Transactions d'achat / vente
+│   ├── valuation.clj              # Valorisation des portefeuilles
+│   ├── format.clj                 # Formatage
+│   └── time_utility.clj           # Utilitaires de dates
+└── test/portfolio_datomic/
+    ├── core_test.clj
+    └── valuation_test.clj
+```
+
+## Modèle de données
+
+| Entité       | Description                                    |
+| ------------ | ---------------------------------------------- |
+| Utilisateur  | Propriétaire d'un ou plusieurs portefeuilles   |
+| Portefeuille | Regroupe des transactions sur des actifs       |
+| Actif        | Titre négocié (symbole, devise, etc.)          |
+| Transaction  | Achat ou vente d'un actif dans un portefeuille |
+
+(À ADAPTER : ajoute les attributs principaux, par exemple `:asset/symbol`.)
+
+## Dépendances principales
+
+- Clojure 1.12.2
+- Datomic Peer 1.0.7705
+- clj-http et cheshire pour les appels HTTP et le JSON
+
+## Remarques
+
+- Les identifiants du dépôt Maven de Datomic et la clé d'API ne doivent jamais être commités.
+- Pour une comparaison avec XTDB, voir le projet `portfolio-xtdb` (À ADAPTER : lien, ou retire cette ligne).
+
+## Licence
+
+Distribué sous la licence EPL-2.0 OR GPL-2.0-or-later WITH Classpath-exception-2.0. Voir `LICENSE`.

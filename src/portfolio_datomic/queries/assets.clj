@@ -24,6 +24,29 @@
                      :asset/currency currency}])
       (find-asset-id conn symbol))))
 
+(defn prices-history 
+  [conn symbol]
+  (d/q '[:find ?price  ?date
+         :in $ ?symbol
+         :where 
+         [?asset :asset/symbol ?symbol]
+         [?asset :asset/price ?price]
+         [?asset :asset/price-date ?date]]
+       (d/history (d/db conn))
+       symbol))
+
+
+(defn price-history-as-of
+  [conn symbol instant]
+  (d/q '[:find ?price  ?date
+         :in $ ?symbol
+         :where 
+         [?asset :asset/symbol ?symbol]
+         [?asset :asset/price ?price]
+         [?asset :asset/price-date ?date]]
+       (d/as-of (d/db conn) instant)
+       symbol))
+
 (defn find-price
   "Retourne le cours courant d'un actif."
   [conn symbol]
@@ -60,7 +83,6 @@
    `prices` should be a collection of maps, e.g.,
    [{:asset-id 17592186045418, :price-amount 100.0, :date-instant #inst \"2026-10-16\"}]"
   [conn prices]
-  (pprint/pprint  (str "insert-prices: " prices))
   @(d/transact conn
                (mapv (fn [{:keys [asset-id price-amount date-instant]}]
                        {:db/id asset-id
@@ -79,6 +101,10 @@
                 [?asset :asset/price-date ?price-date]
                 [?asset :asset/currency ?currency]]
               (d/db conn)))
+
+
+;
+
 
 
 

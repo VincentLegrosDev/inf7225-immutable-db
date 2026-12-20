@@ -7,7 +7,8 @@
                  [com.datomic/peer "1.0.7705"]
                  [clj-http "3.13.0"]
                  [cheshire "5.13.0"]
-                 [potemkin "0.4.9"]
+                 [potemkin "0.4.9"] 
+                 [org.slf4j/slf4j-nop "2.0.20"]
                  ]  
   :main ^:skip-aot portfolio-datomic.core
   :target-path "target/%s"

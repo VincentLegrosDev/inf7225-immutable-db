@@ -12,7 +12,7 @@
 (defn find-old-email  [conn]
   (d/q '[:find ?email 
          :where [?user-id :user/email ?email _ false] ]
-       (d/db conn)))
+       (d/history (d/db conn))))
 
 (defn find-user-email [conn firstname lastname]
   (d/q '[:find ?email 
@@ -70,3 +70,12 @@
             :user/lastname lastname
             :user/email email}])
         (find-user-id-by-email conn email)))))
+
+(defn update-user-email! [conn user-id new-email]
+  (let [existing-user (find-user-id-by-email conn new-email)]
+    (if existing-user
+      (throw (ex-info "Email already exists." {:email new-email}))
+      @(d/transact
+        conn 
+        [{:db/id user-id
+          :user/email new-email}]))))

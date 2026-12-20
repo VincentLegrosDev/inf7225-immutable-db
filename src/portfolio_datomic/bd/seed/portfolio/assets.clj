@@ -1,4 +1,4 @@
-(ns portfolio-datomic.bd.seed.assets 
+(ns portfolio-datomic.bd.seed.portfolio.assets 
   (:require
     [portfolio-datomic.queries.assets :refer [create-asset]]))
 

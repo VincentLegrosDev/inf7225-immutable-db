@@ -92,12 +92,6 @@
        portfolio-id))
 
 
-
-; The :with ?t clause is necessary because Datomic query results are sets, 
-; which automatically eliminate duplicate tuples before applying aggregates like sum. 
-; Without :with ?t, if two separate transactions happen to have the exact same dollar amount,
-; Datomic drops the duplicate and undercounts your total. 
-
 (defn fetch-portfolio-total-cost
   [db portfolio-id]
   (d/q '[:find  (sum ?total) .
@@ -109,18 +103,15 @@
          [?t :transaction/quantity ?qty]
          [?t :transaction/action ?action] 
          [(* ?price ?qty) ?amount]
-          (or
-           (and [(= ?action :buy)] 
-                [(identity ?amount) ?total])
-           (and [(= ?action :sell)]
-                [(- 0 ?amount) ?total]))]
+         (or
+          (and [(= ?action :buy)] 
+               [(identity ?amount) ?total])
+          (and [(= ?action :sell)]
+               [(- 0 ?amount) ?total]))]
        db
        portfolio-id)) 
 
 
-; Every branch inside Datomic's or clause must reference the exact same set of logic variables. 
-; or-join lets you explicitly declare only the variables that unify with the rest of the query 
-; (?action, ?qty, ?price, ?buy-qty, ?buy-cost, ?sell-qty), relaxing the strict variable-matching check across branches:
 (def portfolio-gains-query
   ;représentent le coût moyen global pondéré sur toute la période (parfait pour des statistiques rapides, des filtres gagnants/perdants ou des graphiques
  '[:find ?name ?current-price (sum ?buy-qty) (sum ?buy-cost) (sum ?sell-qty) (sum ?sell-rev)
@@ -189,7 +180,7 @@
 
 (defn find-position-quantity
   "Retourne la quantité nette détenue pour un actif dans un portefeuille."
-  [conn portfolio-id asset-id]
+  [bd portfolio-id asset-id]
   (let [result
         (d/q '[:find (sum ?signed-quantity) .
                :in $ ?portfolio-id ?asset-id
@@ -199,27 +190,27 @@
                [?tx :transaction/action ?action]
                [?tx :transaction/quantity ?quantity]
                (or
-                 (and
-                   [(= ?action :buy)]
-                   [(identity ?quantity) ?signed-quantity])
-                 (and
-                   [(= ?action :sell)]
-                   [(- 0M ?quantity) ?signed-quantity]))
+                (and
+                 [(= ?action :buy)]
+                 [(identity ?quantity) ?signed-quantity])
+                (and
+                 [(= ?action :sell)]
+                 [(- 0M ?quantity) ?signed-quantity]))
                ]
-             (d/db conn)
+             bd
              portfolio-id
              asset-id)]
     (or result 0M)))
 
 
 (defn valuation-pure-datalog
-  ;Calcule un coût moyen global sur toute la vie de l'actif plutôt qu'un coût moyen mobile séquentiel.
+  ;Calcule un coût moyen global total sur la vie de l'actif et nom un cout moyen mobile séquentiel.
   [db portfolio-id]
   (d/q '[:find ?symbol ?net-qty ?avg-cost ?sell-price ?market-value ?remaining-cost ?realized-sell
          :keys symbol quantity average-cost sell-price market-value total-cost realized-sell
          :in $ ?portfolio-id
          :where
-         ;; 1. Agrégation globale par actif
+         ; Agrégation globale par actif
          [(datomic.api/q '[:find ?symbol ?sell-price
                            (sum ?buy-qty) (sum ?buy-cost)
                            (sum ?sell-qty) (sum ?sell-rev)
@@ -247,7 +238,7 @@
                          $ ?portfolio-id)
           [[?symbol ?sell-price ?buy-qty ?buy-cost ?sell-qty ?realized-sell] ...]]
 
-         ;; 2. Calculs par actif en Datalog pur
+         ;Calculs par actif
          [(pos? ?buy-qty)]
          [(- ?buy-qty ?sell-qty) ?net-qty]
          [(double ?buy-cost) ?buy-cost-d]
@@ -284,7 +275,6 @@
                                       :sell-price ?sell-price
                                       :executed-at ?executed-at) ?tx-map]]
                          $ ?portfolio-id) [[?symbol ?tx-maps] ...]]
-         ;; 2. Applique votre réduction triée et votre formatage par actif
          [(portfolio-datomic.valuation/reduce-transactions ?tx-maps) ?reduced]
          [(portfolio-datomic.valuation/process ?symbol ?reduced) ?position]]
        db

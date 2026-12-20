@@ -2,9 +2,8 @@
   (:require [datomic.api :as d]
             [portfolio-datomic.market-data :as market]
             [portfolio-datomic.queries.assets :as queries]
-            [portfolio-datomic.bd.schema :as schema]
-            [portfolio-datomic.bd.seed.assets :as seed])
-  (:import  [java.util.concurrent Executors TimeUnit]))
+            [portfolio-datomic.bd.schema.portfolio :as schema]
+            [portfolio-datomic.bd.seed.portfolio.assets :as seed]))
 
 (def symbols
   ["AAPL" "MSFT" "NVDA" "AMZN" "GOOGL" "META" "TSLA" "AMD" "ORCL" "NFLX" "INTC" "IBM" "CSCO" "CRM" "ADBE" "QCOM" "AVGO"  "COST" "JPM" "V"])

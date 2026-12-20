@@ -1,4 +1,4 @@
-(ns portfolio-datomic.bd.seed.portfolios
+(ns portfolio-datomic.bd.seed.portfolio.portfolios
   (:require [portfolio-datomic.queries.users :as users]
             [portfolio-datomic.queries.portfolios :as portfolios]))
 

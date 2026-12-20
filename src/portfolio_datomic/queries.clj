@@ -3,7 +3,7 @@
             [portfolio-datomic.queries.assets]
             [portfolio-datomic.queries.asset-transactions]
             [portfolio-datomic.queries.users]
-            [portfolio-datomic.queries.system-transaction]
+            [portfolio-datomic.queries.system]
             [portfolio-datomic.queries.portfolios]))
 
 (import-vars
@@ -13,6 +13,8 @@
   find-price-data
   insert-price
   insert-prices
+  price-history-as-of
+  prices-history
   get-assets-prices-list]
  [portfolio-datomic.queries.asset-transactions
   fetch-portfolio-cost
@@ -31,15 +33,19 @@
   find-user-portfolio-by-assets-detail-2
   find-old-email
   find-user-email
-  find-user-by-email
+  find-user-by-email 
+  update-user-email!
   create-user!]
- [portfolio-datomic.queries.system-transaction
+ [portfolio-datomic.queries.system
+  find-entity-changes-between
+  transaction-count
+  get-transactions-range
+  extract-txs
   find-change
-  tx-at-or-before
-  tx-at-or-after]
+  describe-entite
+  transact-time]
  [portfolio-datomic.queries.portfolios
   find-portfolio-id-by-name
   find-portfolio-by-email
   find-portfolio-id
-  find-position-quantity-history
   create-portfolio!])

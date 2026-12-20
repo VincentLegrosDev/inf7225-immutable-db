@@ -1,14 +1,14 @@
-(ns portfolio-datomic.bd.seed.seed
+(ns portfolio-datomic.bd.seed.portfolio.main
   (:require [datomic.api :as d]
-            [portfolio-datomic.core :as core]
             [portfolio-datomic.bd.schema :as schema]
-            [portfolio-datomic.queries.assets :as assets]
-            [portfolio-datomic.seed.portfolios :as portfolio-seed]))
+            [portfolio-datomic.seed.assets :as assets]
+            [portfolio-datomic.seed.portfolios :as portfolio-seed]
+            [portfolio-datomic.bd.portfolio-connection :as conn]))
 
 (defn -main
   [& _]
-  (d/create-database core/db-uri)
-  (let [conn (d/connect core/db-uri)]
+  (d/create-database conn/db-uri)
+  (let [conn (d/connect conn/db-uri)]
     (schema/install-schema! conn)
     (let [asset-ids (assets/seed-assets conn)
           portfolio-data (portfolio-seed/seed-portfolios! conn)]
